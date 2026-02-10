@@ -57,6 +57,51 @@ Component.Graph({
 
 When passing in your own options, you can omit any or all of these fields if you'd like to keep the default value for that field.
 
+### Filtering by Frontmatter
+
+You can filter nodes in the graph based on frontmatter properties:
+
+```typescript title="quartz.layout.ts"
+Component.Graph({
+  localGraph: {
+    // ... other options
+    filterByFrontmatter: [
+      { field: "draft", value: false }, // Only show published pages
+      { field: "category", value: "blog" }, // Only show blog posts
+    ],
+  },
+})
+```
+
+Each filter has the following properties:
+
+- `field`: The frontmatter field name to filter on
+- `value`: The value to match against
+- `operator` (optional): How to compare values
+  - `"equals"` (default): Field must equal the value
+  - `"notEquals"`: Field must not equal the value
+  - `"contains"`: For arrays or strings, must contain the value
+  - `"exists"`: If value is `true`, field must exist; if `false`, field must not exist
+
+**Examples:**
+
+```typescript
+// Filter out draft posts
+filterByFrontmatter: [{ field: "draft", value: true, operator: "notEquals" }]
+
+// Only show pages with a specific category
+filterByFrontmatter: [{ field: "category", value: "project" }]
+
+// Only show pages that have a "priority" field set
+filterByFrontmatter: [{ field: "priority", value: true, operator: "exists" }]
+
+// Combine multiple filters (all must pass)
+filterByFrontmatter: [
+  { field: "draft", value: false },
+  { field: "type", value: "note" },
+]
+```
+
 Want to customize it even more?
 
 - Removing graph view: delete all usages of `Component.Graph()` from `quartz.layout.ts`.

@@ -19,6 +19,11 @@ export interface D3Config {
   showTags: boolean
   focusOnHover?: boolean
   enableRadial?: boolean
+  filterByFrontmatter?: {
+    field: string
+    value: any
+    operator?: "equals" | "notEquals" | "contains" | "exists"
+  }[]
 }
 
 interface GraphOptions {
@@ -41,6 +46,7 @@ const defaultOptions: GraphOptions = {
     removeTags: [],
     focusOnHover: false,
     enableRadial: false,
+    filterByFrontmatter: [],
   },
   globalGraph: {
     drag: true,
@@ -56,6 +62,7 @@ const defaultOptions: GraphOptions = {
     removeTags: [],
     focusOnHover: true,
     enableRadial: true,
+    filterByFrontmatter: [],
   },
 }
 
