@@ -131,14 +131,16 @@ async function renderGraph(graph: HTMLElement, fullSlug: FullSlug) {
             }
             break
           case "exists":
-            const exists = frontmatterValue !== undefined && frontmatterValue !== null
-            if (filter.value ? !exists : exists) {
+            const fieldExists = frontmatterValue !== undefined && frontmatterValue !== null
+            if (filter.value ? !fieldExists : fieldExists) {
               includeNode = false
             }
             break
         }
 
-        if (!includeNode) break
+        if (!includeNode) {
+          break
+        }
       }
 
       if (!includeNode) {
