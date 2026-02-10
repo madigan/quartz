@@ -87,6 +87,7 @@ async function renderGraph(graph: HTMLElement, fullSlug: FullSlug) {
     showTags,
     focusOnHover,
     enableRadial,
+    filterByFrontmatter,
   } = JSON.parse(graph.dataset["cfg"]!) as D3Config
 
   const data: Map<SimpleSlug, ContentDetails> = new Map(
@@ -95,6 +96,59 @@ async function renderGraph(graph: HTMLElement, fullSlug: FullSlug) {
       v,
     ]),
   )
+
+  // Apply frontmatter filters if they exist
+  if (filterByFrontmatter && filterByFrontmatter.length > 0) {
+    for (const [slug, details] of Array.from(data.entries())) {
+      let includeNode = true
+
+      for (const filter of filterByFrontmatter) {
+        const frontmatterValue = details.frontmatter?.[filter.field]
+        const operator = filter.operator || "equals"
+
+        switch (operator) {
+          case "equals":
+            if (frontmatterValue !== filter.value) {
+              includeNode = false
+            }
+            break
+          case "notEquals":
+            if (frontmatterValue === filter.value) {
+              includeNode = false
+            }
+            break
+          case "contains":
+            if (Array.isArray(frontmatterValue)) {
+              if (!frontmatterValue.includes(filter.value)) {
+                includeNode = false
+              }
+            } else if (typeof frontmatterValue === "string") {
+              if (!frontmatterValue.includes(filter.value)) {
+                includeNode = false
+              }
+            } else {
+              includeNode = false
+            }
+            break
+          case "exists":
+            const fieldExists = frontmatterValue !== undefined && frontmatterValue !== null
+            if (filter.value ? !fieldExists : fieldExists) {
+              includeNode = false
+            }
+            break
+        }
+
+        if (!includeNode) {
+          break
+        }
+      }
+
+      if (!includeNode) {
+        data.delete(slug)
+      }
+    }
+  }
+
   const links: SimpleLinkData[] = []
   const tags: SimpleSlug[] = []
   const validLinks = new Set(data.keys())
